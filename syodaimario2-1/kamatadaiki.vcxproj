@@ -146,7 +146,7 @@
     <ClCompile Include="GameSource\BrickPiece.cpp" />
     <ClCompile Include="GameSource\CharBase.cpp" />
     <ClCompile Include="GameSource\Coin.cpp" />
-    <ClCompile Include="GameSource\Collsion.cpp" />
+    <ClCompile Include="GameSource\Collision.cpp" />
     <ClCompile Include="GameSource\Main.cpp" />
     <ClCompile Include="GameSource\Enemy.cpp" />
     <ClCompile Include="GameSource\FloorBlock.cpp" />
@@ -162,6 +162,7 @@
     <ClCompile Include="GameSource\Star.cpp" />
     <ClCompile Include="GameSource\Timer.cpp" />
     <ClCompile Include="GameSource\Vec2.cpp" />
+    <ClCompile Include="GameSource\SoilPipeLine.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameSource\Block.h" />
@@ -170,7 +171,7 @@
     <ClInclude Include="GameSource\BrickPiece.h" />
     <ClInclude Include="GameSource\CharBase.h" />
     <ClInclude Include="GameSource\Coin.h" />
-    <ClInclude Include="GameSource\Collsion.h" />
+    <ClInclude Include="GameSource\Collision.h" />
     <ClInclude Include="GameSource\Enemy.h" />
     <ClInclude Include="GameSource\FloorBlock.h" />
     <ClInclude Include="GameSource\GameObject.h" />
@@ -188,6 +189,7 @@
     <ClInclude Include="GameSource\Timer.h" />
     <ClInclude Include="GameSource\Transform.h" />
     <ClInclude Include="GameSource\Vec2.h" />
+    <ClInclude Include="GameSource\SoilPipeLine.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

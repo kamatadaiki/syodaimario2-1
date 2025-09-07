@@ -19,9 +19,6 @@
     <Filter Include="GameMain">
       <UniqueIdentifier>{183e08e2-e0aa-4010-8892-d204cabe4bdd}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Lib\Collsion">
-      <UniqueIdentifier>{dfbd8e62-38be-40fd-a07b-ed0266623358}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Lib\Vec2">
       <UniqueIdentifier>{14b744d6-4d5e-42eb-8f3d-181c690e1a5c}</UniqueIdentifier>
     </Filter>
@@ -31,111 +28,125 @@
     <Filter Include="Lib\Timer">
       <UniqueIdentifier>{d0e8da59-a919-4147-840c-464a8a87e898}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Object\Block\BrickBlock">
+      <UniqueIdentifier>{b41c8675-6de8-4311-a6a7-59dcd31f09c7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Block\FloorBlock">
+      <UniqueIdentifier>{e207bd0d-efff-41b9-a350-06ddc286925b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Block\ItemBlock">
+      <UniqueIdentifier>{e84d97a6-2010-47b0-8e17-87e15d51f4cb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Block\Lift">
+      <UniqueIdentifier>{cc368ae1-0b08-42c7-b818-04ae7cf6ffc3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Block\SoilPipe">
+      <UniqueIdentifier>{b72360ca-30a4-433f-96f4-53e5139ad7b4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Character\Enemy">
+      <UniqueIdentifier>{26b2afd6-cc55-4d38-93aa-916724895d5d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Character\Player">
+      <UniqueIdentifier>{e06c5407-c9de-4004-98d8-99301f251ac0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Lib\GameObject">
+      <UniqueIdentifier>{137daa6a-d28b-438c-9fe8-fe6e3c7c8cab}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Stage">
+      <UniqueIdentifier>{6e81946d-8662-4ef7-80c4-8c629959bb12}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="project">
+      <UniqueIdentifier>{042861eb-d526-4b7b-adac-d0af3388d05c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Item\Coin">
+      <UniqueIdentifier>{abe2319d-5a57-4ea5-b6ea-7aebcd6d63cd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Item\Mush">
+      <UniqueIdentifier>{7fb3809b-22c3-46d2-9014-f7acec7891ff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Item\Star">
+      <UniqueIdentifier>{7e577928-77db-401e-bc41-b4622d16c096}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Lib\Collision">
+      <UniqueIdentifier>{dfbd8e62-38be-40fd-a07b-ed0266623358}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="GameSource\Block.cpp">
       <Filter>Object\Block</Filter>
     </ClCompile>
-    <ClCompile Include="GameSource\FloorBlock.cpp">
-      <Filter>Object\Block</Filter>
-    </ClCompile>
-    <ClCompile Include="GameSource\BrickBlock.cpp">
-      <Filter>Object\Block</Filter>
-    </ClCompile>
-    <ClCompile Include="GameSource\SoilPipe.cpp">
-      <Filter>Object\Block</Filter>
-    </ClCompile>
-    <ClCompile Include="GameSource\ItemBlock.cpp">
-      <Filter>Object\Block</Filter>
-    </ClCompile>
-    <ClCompile Include="GameSource\Mush.cpp">
-      <Filter>Object\Item</Filter>
-    </ClCompile>
-    <ClCompile Include="GameSource\Star.cpp">
-      <Filter>Object\Item</Filter>
-    </ClCompile>
     <ClCompile Include="GameSource\Item.cpp">
       <Filter>Object\Item</Filter>
     </ClCompile>
-    <ClCompile Include="GameSource\LiftBlock.cpp">
-      <Filter>Object\Block</Filter>
-    </ClCompile>
-    <ClCompile Include="GameSource\Coin.cpp">
-      <Filter>Object\Item</Filter>
-    </ClCompile>
-    <ClCompile Include="GameSource\BrickPiece.cpp">
-      <Filter>Object\Block</Filter>
-    </ClCompile>
     <ClCompile Include="GameSource\CharBase.cpp">
-      <Filter>Object\Character</Filter>
-    </ClCompile>
-    <ClCompile Include="GameSource\Enemy.cpp">
-      <Filter>Object\Character</Filter>
-    </ClCompile>
-    <ClCompile Include="GameSource\Player.cpp">
       <Filter>Object\Character</Filter>
     </ClCompile>
     <ClCompile Include="GameSource\Main.cpp">
       <Filter>GameMain</Filter>
     </ClCompile>
-    <ClCompile Include="GameSource\project.cpp" />
-    <ClCompile Include="GameSource\Stage.cpp">
-      <Filter>Object</Filter>
-    </ClCompile>
-    <ClCompile Include="GameSource\GameObject.cpp">
-      <Filter>Object</Filter>
-    </ClCompile>
     <ClCompile Include="GameSource\Vec2.cpp">
       <Filter>Lib\Vec2</Filter>
     </ClCompile>
-    <ClCompile Include="GameSource\Collsion.cpp">
-      <Filter>Lib\Collsion</Filter>
+    <ClCompile Include="GameSource\Collision.cpp">
+      <Filter>Lib\Collision</Filter>
     </ClCompile>
     <ClCompile Include="GameSource\Timer.cpp">
       <Filter>Lib\Timer</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\BrickBlock.cpp">
+      <Filter>Object\Block\BrickBlock</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\BrickPiece.cpp">
+      <Filter>Object\Block\BrickBlock</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\FloorBlock.cpp">
+      <Filter>Object\Block\FloorBlock</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\ItemBlock.cpp">
+      <Filter>Object\Block\ItemBlock</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\LiftBlock.cpp">
+      <Filter>Object\Block\Lift</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\SoilPipe.cpp">
+      <Filter>Object\Block\SoilPipe</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\Enemy.cpp">
+      <Filter>Object\Character\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\Player.cpp">
+      <Filter>Object\Character\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\GameObject.cpp">
+      <Filter>Lib\GameObject</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\Stage.cpp">
+      <Filter>Object\Stage</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\project.cpp">
+      <Filter>project</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\Coin.cpp">
+      <Filter>Object\Item\Coin</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\Mush.cpp">
+      <Filter>Object\Item\Mush</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\Star.cpp">
+      <Filter>Object\Item\Star</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\SoilPipeLine.cpp">
+      <Filter>Object\Block\SoilPipe</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameSource\Block.h">
       <Filter>Object\Block</Filter>
     </ClInclude>
-    <ClInclude Include="GameSource\FloorBlock.h">
-      <Filter>Object\Block</Filter>
-    </ClInclude>
-    <ClInclude Include="GameSource\BrickBlock.h">
-      <Filter>Object\Block</Filter>
-    </ClInclude>
-    <ClInclude Include="GameSource\SoilPipe.h">
-      <Filter>Object\Block</Filter>
-    </ClInclude>
-    <ClInclude Include="GameSource\ItemBlock.h">
-      <Filter>Object\Block</Filter>
-    </ClInclude>
-    <ClInclude Include="GameSource\Mush.h">
-      <Filter>Object\Item</Filter>
-    </ClInclude>
-    <ClInclude Include="GameSource\Star.h">
-      <Filter>Object\Item</Filter>
-    </ClInclude>
     <ClInclude Include="GameSource\Item.h">
       <Filter>Object\Item</Filter>
     </ClInclude>
-    <ClInclude Include="GameSource\LiftBlock.h">
-      <Filter>Object\Block</Filter>
-    </ClInclude>
-    <ClInclude Include="GameSource\Coin.h">
-      <Filter>Object\Item</Filter>
-    </ClInclude>
-    <ClInclude Include="GameSource\BrickPiece.h">
-      <Filter>Object\Block</Filter>
-    </ClInclude>
     <ClInclude Include="GameSource\CharBase.h">
-      <Filter>Object\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="GameSource\Enemy.h">
-      <Filter>Object\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="GameSource\Player.h">
       <Filter>Object\Character</Filter>
     </ClInclude>
     <ClInclude Include="GameSource\InputReader.h">
@@ -144,27 +155,65 @@
     <ClInclude Include="GameSource\SpriteID.h">
       <Filter>Lib</Filter>
     </ClInclude>
-    <ClInclude Include="GameSource\project.h" />
-    <ClInclude Include="GameSource\Stage.h">
-      <Filter>Object</Filter>
-    </ClInclude>
-    <ClInclude Include="GameSource\GameObject.h">
-      <Filter>Object</Filter>
-    </ClInclude>
     <ClInclude Include="GameSource\Vec2.h">
       <Filter>Lib\Vec2</Filter>
     </ClInclude>
-    <ClInclude Include="GameSource\Collsion.h">
-      <Filter>Lib\Collsion</Filter>
+    <ClInclude Include="GameSource\Collision.h">
+      <Filter>Lib\Collision</Filter>
     </ClInclude>
     <ClInclude Include="GameSource\Box.h">
-      <Filter>Lib\Collsion</Filter>
+      <Filter>Lib\Collision</Filter>
     </ClInclude>
     <ClInclude Include="GameSource\Transform.h">
       <Filter>Lib\Transform</Filter>
     </ClInclude>
     <ClInclude Include="GameSource\Timer.h">
       <Filter>Lib\Timer</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\BrickBlock.h">
+      <Filter>Object\Block\BrickBlock</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\BrickPiece.h">
+      <Filter>Object\Block\BrickBlock</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\FloorBlock.h">
+      <Filter>Object\Block\FloorBlock</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\ItemBlock.h">
+      <Filter>Object\Block\ItemBlock</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\LiftBlock.h">
+      <Filter>Object\Block\Lift</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\SoilPipe.h">
+      <Filter>Object\Block\SoilPipe</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\Enemy.h">
+      <Filter>Object\Character\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\GameObject.h">
+      <Filter>Lib\GameObject</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\Stage.h">
+      <Filter>Object\Stage</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\project.h">
+      <Filter>project</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\Coin.h">
+      <Filter>Object\Item\Coin</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\Mush.h">
+      <Filter>Object\Item\Mush</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\Star.h">
+      <Filter>Object\Item\Star</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\SoilPipeLine.h">
+      <Filter>Object\Block\SoilPipe</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\Player.h">
+      <Filter>Object\Character\Player</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

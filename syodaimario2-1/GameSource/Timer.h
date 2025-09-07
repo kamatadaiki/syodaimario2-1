@@ -1,24 +1,36 @@
 #pragma once
-#include "project.h"
-
 class Timer
 {
+private:
 	int Graph;
 	float Width;
 	float Height;
 	float ScrX;
 	float ScrY;
-public:
-	float x;
-	float y;
-	int time;
+
+	int time;      ///< 残り時間（秒）
 	int hundred;
 	int ten;
 	int one;
+
+	bool isRunning = false;      ///< タイマーが動作中かどうかのフラグ
+	int lastTimeUpdate = 0;   ///< 最後に時間を更新した時刻
+	int startTime = 0;        ///< スタート時の時間
+
+public:
+	float x;
+	float y;
+
 	Timer();
 	~Timer() {};
+
 	void OnCreate();
 	void OnUpdate();
 	void OnDraw();
-	void GetTimer(const int Timer);
+
+	// --- ▽▽▽ 新しく追加する関数 ▽▽▽ ---
+	void Start(int seconds);   ///< 指定した秒数でタイマーを開始する
+	void Stop();               ///< タイマーを一時停止する
+	void Reset();              ///< タイマーを初期時間に戻す
+	bool IsTimeUp() const;     ///< 時間切れになったか調べる
 };
