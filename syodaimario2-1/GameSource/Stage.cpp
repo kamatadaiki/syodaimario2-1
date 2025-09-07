@@ -1,4 +1,4 @@
-#include "project.h"
+#include "Stage.h"
 #include <fstream>      // 追加: std::ifstream の完全な型を利用するため
 #include <sstream>      // 追加: std::stringstream
 #include <string>       // 追加: std::string
@@ -18,9 +18,14 @@ void Stage::OnCreate()
     GameOver = false;
 
     player.OnCreate();
-
     ReadMap();
     timer.OnCreate();
+    timer.Start(startTime); // 400秒でタイマーを開始するだけ！
+    lastFrameTime = GetNowCount(); // ← 現在の時刻で初期化
+    for (auto& obj : VecObj)
+    {
+        obj->OnCreate();;
+    }
 }
 
 //------------------------------------
@@ -47,7 +52,7 @@ void Stage::OnUpdate()
                 it = VecObj.erase(it);
             }
         }
-        if (player.died || player.Goal)
+        if (player.died || player.GetGoal())
         {
             deathTimer++;
             player.OnUpdate();
@@ -71,9 +76,16 @@ void Stage::OnUpdate()
             // プレイヤーに追従
             cameraX = player.transform.pos.x - 128.0f;
             if (cameraX < 0) cameraX = 0;
+            // 1. 毎フレームの経過時間(デルタタイム)を計算
+            timer.OnUpdate(); // タイマー自身に更新させる
+
+            // 時間切れかタイマーに問い合わせる
+            if (timer.IsTimeUp())
+            {
+                player.Dead();
+            }
         }
     }
-
 
     if (CheckHitKey(KEY_INPUT_TAB) == 1 && CheckHitKey(KEY_INPUT_RETURN) == 1)
     {
@@ -106,7 +118,6 @@ void Stage::OnDraw()
 
         // プレイヤーは常に描画
         player.OnDraw(cameraX);
-
         timer.OnDraw();
     }
 }
@@ -150,17 +161,35 @@ void Stage::ReadMap()
                 float speed = 1.0f;
                 VecObj.push_back(std::make_unique<LiftBlock>(Vec2{ x,y }, range, speed));
             } break;
-
-            case 10: VecObj.push_back(std::make_unique<SoilPipe>(Vec2{ x,y }, SoilPipe::Orientation::Vertical)); break;
-            case 11: VecObj.push_back(std::make_unique<SoilPipe>(Vec2{ x,y }, SoilPipe::Orientation::Horizontal)); break;
-
+            case 10: // 静的な縦土管
+                VecObj.push_back(std::make_unique<SoilPipe>(
+                    Vec2{ x, y },
+                    SoilPipe::Orientation::Vertical
+                ));
+                break;
+            case 11: // 静的な横土管
+                VecObj.push_back(std::make_unique<SoilPipe>(
+                    Vec2{ x, y },
+                    SoilPipe::Orientation::Horizontal
+                ));
+                break;
+            case 20: // 縦方向のパイプライン
+                VecObj.push_back(std::make_unique<SoilPipeLine>(
+                    Vec2{ (float)x, (float)y },
+                    SoilPipeLine::Orientation::Vertical
+                ));
+                break;
+            case 21: // 横方向のパイプライン
+                VecObj.push_back(std::make_unique<SoilPipeLine>(
+                    Vec2{ (float)x, (float)y },
+                    SoilPipeLine::Orientation::Horizontal
+                ));
+                break;
             case 41: VecObj.push_back(std::make_unique<Mush>(Vec2{ x,y })); break;
             case 42: VecObj.push_back(std::make_unique<Star>(Vec2{ x,y })); break;
             case 43: VecObj.push_back(std::make_unique<Coin>(Vec2{ x,y })); break;
-                // case 43: FLOWER など他アイテムも同様に生成
             case 8: {
                 auto e = std::make_unique<Enemy>();
-                e->OnCreate();
                 Obj.push_back(e.get());
                 VecObj.push_back(std::move(e));
             } break;
@@ -196,7 +225,7 @@ void Stage::GoalEvent()
     {
         Debug = DrawFormatString(0, 0, GetColor(255, 255, 255), "Died");
     }
-    else if (player.Goal)
+    else if (player.GetGoal())
     {
         Debug = DrawFormatString(0, 0, GetColor(255, 255, 255), "Goal");
     }
@@ -269,6 +298,11 @@ void Stage::PlayerBlockCollision()
 {
     bool onGround = false;
 
+    CollisionDir bestDir = CollisionDir::None;
+    GameObject* bestBlock = nullptr;
+    float maxOverlap = 0.0f;
+    Vec2 bestPush{ 0,0 };
+
     for (auto& obj : VecObj)
     {
         if (!obj->active) continue;
@@ -278,26 +312,42 @@ void Stage::PlayerBlockCollision()
         CollisionDir dir = collsion.CollisionRectDir(*block, player.collider);
         if (dir == CollisionDir::None) continue;
 
-        // 押し出し処理
         Vec2 pushVec = collsion.CollisionRectVec(*block, player.collider, dir);
-        player.transform.pos += pushVec;
-        player.UpdateCollider();
-
-        // 共通のブロック衝突処理（床判定など）
-        player.OnCollisionWithBlock(dir, block);
 
         if (dir == CollisionDir::Bottom) {
+            pushVec.x = 0; // 横押しを無視
+            player.transform.pos += pushVec;
+            player.UpdateCollider();
             onGround = true;
 
-            // === リフトの上にいる場合は動きに追従 ===
             if (LiftBlock* lift = dynamic_cast<LiftBlock*>(block)) {
                 player.transform.pos.y += lift->GetDeltaY();
                 player.UpdateCollider();
             }
+            else {
+                player.OnCollisionWithBlock(dir, block);
+            }
         }
-        else if (dir == CollisionDir::Top) {
-            // === ブロックに頭をぶつけた場合 ===
-            if (auto brick = dynamic_cast<BrickBlock*>(block)) {
+        else {
+            // Top / Left / Right は「一番重なりが大きいもの」だけ後で処理
+            float overlap = fabs(pushVec.x) + fabs(pushVec.y);
+            if (overlap > maxOverlap) {
+                maxOverlap = overlap;
+                bestDir = dir;
+                bestBlock = block;
+                bestPush = pushVec;
+            }
+        }
+    }
+
+    // Top / 横 衝突は 1 つだけ採用
+    if (bestBlock) {
+        player.transform.pos += bestPush;
+        player.UpdateCollider();
+        player.OnCollisionWithBlock(bestDir, bestBlock);
+
+        if (bestDir == CollisionDir::Top) {
+            if (auto brick = dynamic_cast<BrickBlock*>(bestBlock)) {
                 brick->OnHitFromBelow(player.IsBig());
             }
         }

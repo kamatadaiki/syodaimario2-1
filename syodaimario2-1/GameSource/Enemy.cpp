@@ -104,19 +104,7 @@ void Enemy::OnDraw(float cameraX)
     else {
         bool facingLeft = (direction > 0); // 左向きなら true、右向きなら false        
         DrawCharacterSprite(transform.pos, spriteID,isBig, facingLeft, cameraX);
-    }    
-    // ==============================
-    // デバッグ用 当たり判定の描画
-    // ==============================
-#ifdef _DEBUG
-    int left = (int)(collider.center.x - collider.halfWidth - cameraX);
-    int right = (int)(collider.center.x + collider.halfWidth - cameraX);
-    int top = (int)(collider.center.y - collider.halfHeight);
-    int bottom = (int)(collider.center.y + collider.halfHeight);
-
-    DrawBox(left, top, right, bottom, GetColor(255, 0, 0), FALSE); // 赤枠で描画
-#endif
-
+    }
 }
 
 void Enemy::Dead()

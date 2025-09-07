@@ -1,10 +1,9 @@
 #pragma once
 #include <memory>
 #include <vector>
-#include "Timer.h"
 #include "GameObject.h"
 #include "Player.h"
-#include "Collsion.h"
+#include "Collision.h"
 #include "project.h"
 
 class Stage
@@ -15,7 +14,11 @@ class Stage
 
     std::vector<std::unique_ptr<GameObject>> VecObj; ///< すべてのゲームオブジェクト
     std::vector<GameObject*> Obj;                    ///< 敵など一部参照保持
-
+    const int startTime = 180; ///< スタート時の時間（秒）
+    int lastTimeUpdate = 0;
+    float timerAccumulator = 0.0f; ///< 時間を蓄積する変数（秒単位）
+    int lastFrameTime = 0;         ///< 前のフレームの時刻（ミリ秒）
+    int stageTime = 0;         ///< ステージの残り時間（秒）
     Player player;  ///< プレイヤー本体
     Collision collsion;
 
@@ -62,6 +65,5 @@ public:
         GameOver = false;
         player = Player();
         timer = Timer();
-        OnCreate();
     }
 };
