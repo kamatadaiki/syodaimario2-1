@@ -1,6 +1,5 @@
 #pragma once
 #include "GameObject.h"
-#include "project.h"
 
 class CharBase : public GameObject
 {

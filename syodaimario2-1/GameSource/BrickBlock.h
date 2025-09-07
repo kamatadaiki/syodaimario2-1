@@ -1,7 +1,5 @@
 #pragma once
 #include "Block.h"
-#include "project.h"
-
 
 class BrickBlock : public Block
 {
@@ -13,7 +11,7 @@ public:
     };
     int spriteID;
     BrickBlock(Vec2 pos)
-        : Block(BLOCK_BRICK, pos), state(State::Normal), breakTimer(0), spriteID(BLOCK_BRICK){
+        : Block(BLOCK_BRICK, pos), state(State::Normal), breakTimer(10), spriteID(BLOCK_BRICK){
     }
     ~BrickBlock() = default;
 

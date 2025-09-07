@@ -1,23 +1,16 @@
 #include "BrickPiece.h"
-#include "DxLib.h"
+#include "project.h"
 
-BrickPiece::BrickPiece(Vec2 pos, Vec2 vel)
-{
-    transform.pos = pos;
-    velocity = vel;
-    active = true;
-    lifetime = 60; // 60フレームで消える
-}
 
 void BrickPiece::OnUpdate()
 {
     if (!active) return;
 
     // 重力
-    velocity.y += 0.2f;
+    transform.velocity.y += 0.2f;
 
     // 移動
-    transform.pos += velocity;
+    transform.pos += transform.velocity;
 
     // 寿命
     if (--lifetime <= 0) {
@@ -28,13 +21,19 @@ void BrickPiece::OnUpdate()
 void BrickPiece::OnDraw(float cameraX)
 {
     if (!active) return;
+    const int PIECE_SIZE = 8;
+    const int TILE_SIZE = 16;
+    const int SPRITE_COLS = 32;
 
-    int size = 8;
-    DrawBox(
-        (int)(transform.pos.x - size / 2 - cameraX),
-        (int)(transform.pos.y - size / 2),
-        (int)(transform.pos.x + size / 2 - cameraX),
-        (int)(transform.pos.y + size / 2),
-        GetColor(200, 100, 50), TRUE
+    // 1. 元となるブロックのスプライトの左上座標を取得
+    int sx = (BLOCK_BRICK % SPRITE_COLS) * TILE_SIZE;
+    int sy = (BLOCK_BRICK / SPRITE_COLS) * TILE_SIZE;
+
+    // 2. ブロックの左上から8x8サイズの破片を描画
+    DrawRectGraph(
+        (int)(transform.pos.x - PIECE_SIZE / 2 - cameraX),
+        (int)(transform.pos.y - PIECE_SIZE / 2),
+        sx, sy, PIECE_SIZE, PIECE_SIZE,
+        gTexMario, TRUE
     );
 }
