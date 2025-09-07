@@ -12,12 +12,12 @@
 #include "Vec2.h"
 #include "Transform.h"
 #include "Box.h"
+#include "Timer.h"
+
 // スプライトID定義 
 #include "SpriteID.h"
-// コアSpriteID
 #include "GameObject.h"
-#include "Collsion.h"
-#include "Timer.h"
+#include "Collision.h"
 
 // ここから上位（必要に応じて）
 #include "CharBase.h"
@@ -28,6 +28,7 @@
 #include "BrickPiece.h"
 #include "BrickBlock.h"
 #include "SoilPipe.h"
+#include "SoilPipeLine.h"
 #include "LiftBlock.h"
 #include "Player.h"
 #include "Enemy.h"
