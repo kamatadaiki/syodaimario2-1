@@ -26,14 +26,19 @@ void Coin::OnUpdate()
     }
     else if (state == State::Collected) {
         // 上に浮かせて消す
-        transform.pos.y -= 2.0f;
         animCounter++;
-        if (animCounter > 20) { // 20フレーム後に消える
-            active = false;
-            visible = false;
+        if (animCounter > 10)
+        {
+            transform.velocity.y += 0.1f;
+            if (animCounter > 60) { // 20フレーム後に消える
+                active = false;
+                visible = false;
+            }
+        }
+        else {
+            transform.velocity.y = -2.0f;
         }
     }
-    transform.velocity.y = 2.0f; // 重力
 	ItemBase::OnUpdate();
 }
 
