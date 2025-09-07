@@ -1,309 +1,319 @@
 #include "project.h"
 
-Player::Player()
-	: big(false), invincible(false), invincibleTimer(0), facingLeft(false), isCrouching(false),
-	jumpPressed(false)
-{
-}
+//================================================================
+// コンストラクタ・初期化
+//================================================================
+Player::Player() = default; // メンバ変数はヘッダで初期化済み
 
 void Player::OnCreate()
 {
-    transform.pos = { 50.0f, 100.0f };
-    collider.halfWidth = 8.0f;
-    collider.halfHeight = 8.0f; // 16pxの半分
+    transform.pos = { 50.0f, 0.0f };
+    collider.halfWidth = PLAYER_HALF_WIDTH;
+    collider.halfHeight = SMALL_HALF_HEIGHT;
     UpdateCollider();
 }
 
+//================================================================
+// メイン更新処理
+//================================================================
 void Player::OnUpdate()
 {
-    // 移動入力
-    auto& input = InputReader::Instance();
-    bool left = input.Instance().IsHeld(InputReader::LEFT);
-    bool right = input.Instance().IsHeld(InputReader::RIGHT);
-    bool down = input.Instance().IsHeld(InputReader::DOWN);
-
     if (died) {
-        // 死亡中は操作を受け付けず、落下だけ
-        HitFloor = false;
-        Gravity(HitFloor);
-        transform.pos += transform.velocity;
+        UpdateDeadState();
         return;
     }
+    else if(Goal){
+		return;
+    }
+    else {
+        HandleInput();
+        ApplyMovement();
+        ApplyGravityAndCollision();
+        UpdateAnimation();
+        UpdateTimers();
+        CheckFallDeath();
+    }
+}
 
-    // === Bダッシュは大きいマリオ限定 ===
+void Player::UpdateDeadState()
+{
+    // 死亡中は落下のみ
+    HitFloor = false;
+    Gravity(HitFloor);
+    transform.pos += transform.velocity;
+}
+
+
+//================================================================
+// 更新処理のヘルパー関数
+//================================================================
+
+// --- 入力処理 ---
+void Player::HandleInput()
+{
+    auto& input = InputReader::Instance();
+    bool left = input.IsHeld(InputReader::LEFT);
+    bool right = input.IsHeld(InputReader::RIGHT);
+    bool down = input.IsHeld(InputReader::DOWN);
+
+    // しゃがみ処理
+    if (down && big && HitFloor && !isCrouching) {
+        isCrouching = true;
+        // プレイヤーの下端を記録
+        float footY = transform.pos.y + collider.halfHeight;
+        // 当たり判定を小さくする
+        collider.halfHeight = SMALL_HALF_HEIGHT;
+        // 下端を基準に座標を再設定
+        transform.pos.y = footY - collider.halfHeight;
+        UpdateCollider();
+    }
+    else if (!down && isCrouching) {
+        isCrouching = false;
+        justJumped = true; // 立ち上がるアニメーションのため
+        float footY = transform.pos.y + collider.halfHeight;
+        collider.halfHeight = BIG_HALF_HEIGHT;
+        transform.pos.y = footY - collider.halfHeight;
+        UpdateCollider();
+    }
+
+    // ジャンプ処理 (変更なし)
+    if (input.IsDown(InputReader::JUMP) && HitFloor) {
+        transform.velocity.y = JUMP_VELOCITY;
+        HitFloor = false;
+        justJumped = true;
+    }
+}
+
+// --- 移動処理 ---
+void Player::ApplyMovement()
+{
+    auto& input = InputReader::Instance();
+    bool left = input.IsHeld(InputReader::LEFT);
+    bool right = input.IsHeld(InputReader::RIGHT);
+
+    // Bダッシュ判定
     bool dashKey = CheckHitKey(KEY_INPUT_LSHIFT) || CheckHitKey(KEY_INPUT_RSHIFT);
-	bool canDash = big; // 小さいマリオはダッシュできない
+    float targetMaxSpeed = big && dashKey ? MAX_SPEED_RUN : MAX_SPEED_WALK;
 
-    float targetMax = canDash && dashKey ? maxSpeedRun : maxSpeedWalk;
+    // 左右移動（しゃがみ中は不可）
+    if (isCrouching) {
+        left = right = false;
+    }
 
+    // 加速・減速
     if (left) {
-        if (transform.velocity.x > 0) {
-            // 右に進んでる状態で左を押した
-            if (fabs(transform.velocity.x) > brakeThreshold) {
-                // 高速 → ブレーキ減速（滑る）
-                transform.velocity.x -= decel;
-            }
-            else {
-                // 低速ならすぐに反転
-                transform.velocity.x -= accel;
-            }
+        // 急ブレーキ
+        if (transform.velocity.x > BRAKE_THRESHOLD) {
+            transform.velocity.x -= DECEL;
         }
         else {
-            // 左加速
-            transform.velocity.x -= accel;
-            if (transform.velocity.x < -targetMax) transform.velocity.x = -targetMax;
+            transform.velocity.x -= ACCEL;
         }
+        transform.velocity.x = max(transform.velocity.x, -targetMaxSpeed);
         facingLeft = true;
     }
     else if (right) {
-        if (transform.velocity.x < 0) {
-            // 左に進んでる状態で右を押した
-            if (fabs(transform.velocity.x) > brakeThreshold) {
-                // 高速 → ブレーキ減速
-                transform.velocity.x += decel;
-            }
-            else {
-                // 低速ならすぐに反転
-                transform.velocity.x += accel;
-            }
+        // 急ブレーキ
+        if (transform.velocity.x < -BRAKE_THRESHOLD) {
+            transform.velocity.x += DECEL;
         }
         else {
-            // 右加速
-            transform.velocity.x += accel;
-            if (transform.velocity.x > targetMax) transform.velocity.x = targetMax;
+            transform.velocity.x += ACCEL;
         }
+        transform.velocity.x = min(transform.velocity.x, targetMaxSpeed);
         facingLeft = false;
     }
     else {
-        // 入力なし → 通常減速
+        // 自然減速（摩擦）
         if (transform.velocity.x > 0) {
-            transform.velocity.x -= decel;
+            transform.velocity.x -= DECEL;
             if (transform.velocity.x < 0) transform.velocity.x = 0;
         }
         else if (transform.velocity.x < 0) {
-            transform.velocity.x += decel;
+            transform.velocity.x += DECEL;
             if (transform.velocity.x > 0) transform.velocity.x = 0;
         }
     }
-    // ジャンプ
-    if (input.Instance().IsDown(InputReader::JUMP) && HitFloor) {
-        transform.velocity.y = -8.0f;
-        HitFloor = false;
-    }
+}
 
-    // プレイヤーの下端を固定する基準
-    float footY = transform.pos.y + collider.halfHeight;
-
-    // 状態更新
-    if (HitFloor && down && big) {
-        if (!isCrouching) {
-            // 立ち → しゃがみ の切り替え時だけ補正
-            isCrouching = true;
-            collider.halfHeight = 8.0f;
-            transform.pos.y = footY - collider.halfHeight;
-            UpdateCollider();
-        }
-    }
-    else {
-        if (isCrouching) {
-            // しゃがみ → 立ち の切り替え時だけ補正
-            isCrouching = false;
-            collider.halfHeight = 16.0f;
-            transform.pos.y = footY - collider.halfHeight;
-            UpdateCollider();
-        }
-    }
-    // 重力
+// --- 物理・衝突 ---
+void Player::ApplyGravityAndCollision()
+{
     Gravity(HitFloor);
-
-    // 移動更新
     transform.pos += transform.velocity;
     UpdateCollider();
-    // 床から落下しすぎたら消す
-    if (transform.pos.y > 240)
-    {
-		big = false;
-		transform.velocity = { 0,0 };
-        state = PlayerState::Dead;
-        Dead();
-    }
+}
 
-    // 無敵時間カウントダウン
-    if (invincible)
-    {
-        invincibleTimer--;
-        if (invincibleTimer <= 0)
-        {
-            invincible = false;
-            invincibleTimer = 0.0f;
-        }
-    }
-
-    // === アニメーション更新 ===
+// --- アニメーション ---
+void Player::UpdateAnimation()
+{
     if (transform.velocity.x != 0 && HitFloor) {
-        animFrame++;
-        if (animFrame > 20) animFrame = 0; // ループ
+        animFrame = (animFrame + 1) % ANIM_WALK_CYCLE;
     }
     else {
-        animFrame = 0; // Idle
+        animFrame = 0; // 静止
     }
 
+    if (HitFloor) {
+        justJumped = false;
+    }
 }
 
+// --- タイマー ---
+void Player::UpdateTimers()
+{
+    if (invincible) {
+        invincibleTimer--;
+        if (invincibleTimer <= 0) {
+            invincible = false;
+            invincibleTimer = 0;
+            if (state == PlayerState::Star) {
+                state = PlayerState::Small;
+            }
+        }
+    }
+}
+
+// --- 落下死チェック ---
+void Player::CheckFallDeath()
+{
+    if (transform.pos.y > DEATH_PLANE_Y) {
+        Dead();
+    }
+}
+
+//================================================================
+// 描画処理
+//================================================================
 void Player::OnDraw(float cameraX)
 {
-    int sprite = PLAYER_SMALL_IDLE;
-    auto& input = InputReader::Instance();
-    bool leftKey = input.Instance().IsHeld(InputReader::LEFT);
-    bool rightKey = input.Instance().IsHeld(InputReader::RIGHT);
-    bool down = input.Instance().IsHeld(InputReader::DOWN);
-    float direction = 0.0f;
-	Vec2 pos = transform.pos;
-    // 無敵中なら点滅させる
-    if (invincible)
-    {
-        // 例: 5フレームごとに表示/非表示を切り替え
-        if ((invincibleTimer / 5) % 2 == 0)
-        {
-            // 非表示（描画しない）
-            return;
-        }
-    }
-    // プレイヤー側で状態を決定
-    switch (state) {
-    case PlayerState::Small:
-        if (!HitFloor) {
-            sprite = PLAYER_SMALL_JUMP;
-        }
-        else if ((transform.velocity.x > 0.9f && leftKey) ||   // 右に進んでるのに左押し
-            (transform.velocity.x < -0.9f && rightKey)) { // 左に進んでるのに右押し
-            sprite = PLAYER_SMALL_BRAKE; // ← 新しく brake スプライトを用意
-        }
-        else if (transform.velocity.x != 0) {
-            // 3枚ループ
-            int idx = (animFrame / 10) % 3;
-            if (idx == 0) sprite = PLAYER_SMALL_WALK1;
-            if (idx == 1) sprite = PLAYER_SMALL_WALK2;
-            if (idx == 2) sprite = PLAYER_SMALL_WALK3;
-        }
-        else {
-            sprite = PLAYER_SMALL_IDLE;
-        }
-        if (isCrouching && big) {
-            direction = -4.0f;
-            sprite = PLAYER_SMALL_SQUAT;
-        }
-        break;
-    case PlayerState::Star:
-        if (!HitFloor) {
-            sprite = PLAYER_STAR_JUMP;
-        }
-        else if (transform.velocity.x != 0) {
-            int idx = (animFrame / 10) % 3;
-            if (idx == 0) sprite = PLAYER_STAR_WALK1;
-            if (idx == 1) sprite = PLAYER_STAR_WALK2;
-            if (idx == 2) sprite = PLAYER_STAR_WALK3;
-        }
-        else {
-            sprite = PLAYER_STAR_IDLE;
-        }
-        break;
-        
-	case PlayerState::Dead:
-        sprite = PLAYER_SMALL_DEAD;
-        break;
+    // 無敵中の点滅
+    if (invincible && (invincibleTimer / INVINCIBILITY_BLINK_RATE) % 2 == 0) {
+        return; // 描画しない
     }
 
-    // 小さいIDを渡せば自動的に大きいスプライトに切り替わる
-    DrawPlayerSprite(Vec2(pos.x,pos.y + direction), sprite, big, facingLeft, cameraX);
+    int spriteId = GetCurrentSpriteId();
+    Vec2 pos = transform.pos;
 
-    // ==============================
-    // デバッグ用 当たり判定の描画
-    // ==============================
-#ifdef _DEBUG
-    int left = (int)(collider.center.x - collider.halfWidth - cameraX);
-    int right = (int)(collider.center.x + collider.halfWidth - cameraX);
-    int top = (int)(collider.center.y - collider.halfHeight);
-    int bottom = (int)(collider.center.y + collider.halfHeight);
+    // しゃがみ中の座標補正
+    float yOffset = (isCrouching && big) ? -4.0f : 0.0f;
 
-    DrawBox(left, top, right, bottom, GetColor(255, 0, 0), FALSE); // 赤枠で描画
-#endif
+    DrawPlayerSprite(Vec2(pos.x, pos.y + yOffset), spriteId, big, facingLeft, cameraX);
 }
 
+int Player::GetCurrentSpriteId() const
+{
+    auto& input = InputReader::Instance();
+    bool leftKey = input.IsHeld(InputReader::LEFT);
+    bool rightKey = input.IsHeld(InputReader::RIGHT);
 
-// Player.cpp
-void Player::Dead() {
+    // 死亡
+    if (state == PlayerState::Dead) {
+        return PLAYER_SMALL_DEAD;
+    }
+
+    // ジャンプ中
+    if (!HitFloor) {
+        return (state == PlayerState::Star) ? PLAYER_STAR_JUMP : PLAYER_SMALL_JUMP;
+    }
+
+    // しゃがみ中
+    if (isCrouching && big) {
+        return (state == PlayerState::Star) ? PLAYER_STAR_SQUAT : PLAYER_SMALL_SQUAT;
+    }
+
+    // ブレーキ中
+    if ((transform.velocity.x > 0.9f && leftKey) || (transform.velocity.x < -0.9f && rightKey)) {
+        return  (state == PlayerState::Star) ? PLAYER_STAR_BRAKE : PLAYER_SMALL_BRAKE;
+    }
+
+    // 歩行中
+    if (std::abs(transform.velocity.x) > 0) {
+        int walkFrame = (animFrame / ANIM_WALK_SPEED) % ANIM_WALK_FRAMES;
+        if (state == PlayerState::Star) {
+            return PLAYER_STAR_WALK1 + walkFrame;
+        }
+        return PLAYER_SMALL_WALK1 + walkFrame;
+    }
+
+    // アイドル状態
+    return (state == PlayerState::Star) ? PLAYER_STAR_IDLE : PLAYER_SMALL_IDLE;
+}
+
+//================================================================
+// 状態変化
+//================================================================
+
+void Player::Dead()
+{
+    if (died) return; // 既に死んでいたら何もしない
     state = PlayerState::Dead;
     died = true;
     deathTimer = 0;
-    transform.velocity.y = -12.0f;
+    transform.velocity.y = DEATH_JUMP_VELOCITY;
+    transform.velocity.x = 0;
     HitFloor = false;
+    big = false;
 }
 
-void Player::OnCollisionWithBlock(CollisionDir dir, GameObject* block)
-{
-    if (dir == CollisionDir::Bottom)
-    {
-        transform.velocity.y = 0.0f;
-    }
-    else if (dir == CollisionDir::Top) // 下からぶつかった
-    {
-        transform.velocity.y = 0.0f;
-
-        // アイテムブロックを叩いたらアイテムを出す
-        if (auto itemBlock = dynamic_cast<ItemBlock*>(block))
-        {
-            itemBlock->OnHit();
-        }
-    }
-    else if (dir == CollisionDir::Left || dir == CollisionDir::Right)
-    {
-        transform.velocity.x = 0.0f;
-    }
-}
-
-//------------------------------------
-// ダメージ処理
-//------------------------------------
 void Player::TakeDamage()
 {
     if (invincible) return;
-    if (big)
-    {
-        big = false;
-        collider.halfHeight = 8.0f; // 小さいマリオに戻す
-        transform.pos.y += 8.0f;    // 位置調整（32→16に戻すので半分下げる）
-        UpdateCollider();
-        // 無敵時間を付与
+
+    if (big) {
+        SetSize(false); // 小さくなる
+        // ダメージ後の無敵時間
+		big = false;
         invincible = true;
-        invincibleTimer = 120; // 例: 120フレーム（2秒くらい）
+        invincibleTimer = INVINCIBILITY_DURATION;
     }
-    else
-    {
+    else {
         Dead();
     }
 }
 
-//------------------------------------
-// キノコ取得で成長
-//------------------------------------
 void Player::PowerUp()
 {
-    if (!big)
-    {
-        big = true;
-        collider.halfHeight = 16.0f; // 32pxの半分
-        transform.pos.y -= 8.0f;     // めり込み防止（16→32で高さ+16されるので8分上げる）
-        UpdateCollider();
+    if (!big) {
+		big = true;
+        SetSize(true); // 大きくなる
     }
 }
 
-//------------------------------------
-// スター取得で無敵
-//------------------------------------
 void Player::SetInvincible(int time)
 {
     state = PlayerState::Star;
     invincible = true;
     invincibleTimer = time;
+}
+
+// プレイヤーのサイズを変更するヘルパー関数
+void Player::SetSize(bool makeBig)
+{
+    float oldHalfHeight = collider.halfHeight;
+    //big = makeBig;
+    collider.halfHeight = big ? BIG_HALF_HEIGHT : SMALL_HALF_HEIGHT;
+
+    // 足元を基準に座標を補正
+    transform.pos.y += (oldHalfHeight - collider.halfHeight);
+    UpdateCollider();
+}
+
+//================================================================
+// 衝突処理
+//================================================================
+void Player::OnCollisionWithBlock(CollisionDir dir, GameObject* block)
+{
+    if (dir == CollisionDir::Bottom) {
+        transform.velocity.y = 0.0f;
+    }
+    else if (dir == CollisionDir::Top) {
+        transform.velocity.y = 0.0f;
+        if (auto itemBlock = dynamic_cast<ItemBlock*>(block)) {
+            itemBlock->OnHit();
+        }
+    }
+    else if (dir == CollisionDir::Left || dir == CollisionDir::Right) {
+        transform.velocity.x = 0.0f;
+    }
 }
