@@ -1,40 +1,44 @@
-#include "project.h"
+﻿#include "project.h"
 #include "SoilPipe.h"
 
     void SoilPipe::OnCreate() {
         active = true;
-        collider.Set(transform.pos.x, transform.pos.y, 32, 32); // 2x2 �T�C�Y
+        collider.Set(transform.pos.x + 8, transform.pos.y + 8, 32, 32);
+		transform.pos.x += 8; // 土管の中心を合わせる
+		transform.pos.y += 8;   
+        UpdateCollider();
     }
 
 
     void SoilPipe::OnUpdate() {
         if (!active || !isGoal) return;
+        Block::OnUpdate();
     }
 
     void SoilPipe::OnDraw(float cameraX) {
-        int sprite = PLAYER_SMALL_IDLE;
+        // 基準座標(左上)から各スプライトの中心座標(pos + 8)を計算して渡す
+        const float offset = 8.0f;
 
-		int spriteID = PIPE_TOP_LEFT;
         if (orientation == Orientation::Vertical) {
-            // �c�y��
-            DrawSprite({ transform.pos.x, transform.pos.y },
+            // 縦土管
+            DrawSprite({ transform.pos.x - offset, transform.pos.y - offset },
                 PIPE_TOP_LEFT, cameraX);
-            DrawSprite({ transform.pos.x + 16, transform.pos.y },
+            DrawSprite({ transform.pos.x + offset, transform.pos.y - offset },
                 PIPE_TOP_RIGHT, cameraX);
-            DrawSprite({ transform.pos.x, transform.pos.y + 16 },
+            DrawSprite({ transform.pos.x - offset, transform.pos.y + offset },
                 PIPE_BODY_LEFT, cameraX);
-            DrawSprite({ transform.pos.x + 16, transform.pos.y + 16 },
+            DrawSprite({ transform.pos.x + offset, transform.pos.y + offset },
                 PIPE_BODY_RIGHT, cameraX);
         }
         else if (orientation == Orientation::Horizontal) {
-            // ���y��
-            DrawSprite({ transform.pos.x, transform.pos.y },
+            // 横土管
+            DrawSprite({ transform.pos.x - offset, transform.pos.y - offset },
                 PIPE_LEFT_TOP, cameraX);
-            DrawSprite({ transform.pos.x, transform.pos.y + 16 },
+            DrawSprite({ transform.pos.x - offset, transform.pos.y + offset },
                 PIPE_LEFT_BOTTOM, cameraX);
-            DrawSprite({ transform.pos.x + 16, transform.pos.y },
+            DrawSprite({ transform.pos.x + offset, transform.pos.y - offset },
                 PIPE_BODY_TOP, cameraX);
-            DrawSprite({ transform.pos.x + 16, transform.pos.y + 16 },
+            DrawSprite({ transform.pos.x + offset, transform.pos.y + offset },
                 PIPE_BODY_BOTTOM, cameraX);
         }
     }

@@ -13,7 +13,7 @@ public:
     }
     ~SoilPipe() {};
 
-    void OnCreate();
-    void OnUpdate();  ///< プレイヤー判定追加
+    void OnCreate() override;
+    void OnUpdate()override;  ///< プレイヤー判定追加
     void OnDraw(float cameraX) override;
 };
