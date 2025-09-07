@@ -57,6 +57,7 @@ void ItemBlock::OnHit()
     {
         auto coin = std::make_unique<Coin>(transform.pos + Vec2{ 0, -16 });
         coin->Collect();
+        newItem = std::move(coin);
     }
 
     if (newItem)
