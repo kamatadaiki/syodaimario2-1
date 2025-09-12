@@ -70,6 +70,12 @@
     <Filter Include="Lib\Collision">
       <UniqueIdentifier>{dfbd8e62-38be-40fd-a07b-ed0266623358}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Object\Character\Enemy\Goomba">
+      <UniqueIdentifier>{8a60cdf3-e0d3-4618-bf88-e4f91fc12df0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Character\Enemy\Koopa">
+      <UniqueIdentifier>{50eb50e1-9e0a-471d-a825-58685172b72a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="GameSource\Block.cpp">
@@ -83,9 +89,6 @@
     </ClCompile>
     <ClCompile Include="GameSource\Main.cpp">
       <Filter>GameMain</Filter>
-    </ClCompile>
-    <ClCompile Include="GameSource\Vec2.cpp">
-      <Filter>Lib\Vec2</Filter>
     </ClCompile>
     <ClCompile Include="GameSource\Collision.cpp">
       <Filter>Lib\Collision</Filter>
@@ -137,6 +140,12 @@
     </ClCompile>
     <ClCompile Include="GameSource\SoilPipeLine.cpp">
       <Filter>Object\Block\SoilPipe</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\Koopa.cpp">
+      <Filter>Object\Character\Enemy\Koopa</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSource\Goomba.cpp">
+      <Filter>Object\Character\Enemy\Goomba</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -214,6 +223,15 @@
     </ClInclude>
     <ClInclude Include="GameSource\Player.h">
       <Filter>Object\Character\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\Koopa.h">
+      <Filter>Object\Character\Enemy\Koopa</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\Goomba.h">
+      <Filter>Object\Character\Enemy\Goomba</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSource\GameConfig.h">
+      <Filter>Lib</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

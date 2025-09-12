@@ -16,6 +16,7 @@ private:
 	bool isRunning = false;      ///< タイマーが動作中かどうかのフラグ
 	int lastTimeUpdate = 0;   ///< 最後に時間を更新した時刻
 	int startTime = 0;        ///< スタート時の時間
+	int totalFrames; // ← この変数を追加
 
 public:
 	float x;
@@ -28,9 +29,9 @@ public:
 	void OnUpdate();
 	void OnDraw();
 
-	// --- ▽▽▽ 新しく追加する関数 ▽▽▽ ---
 	void Start(int seconds);   ///< 指定した秒数でタイマーを開始する
 	void Stop();               ///< タイマーを一時停止する
 	void Reset();              ///< タイマーを初期時間に戻す
 	bool IsTimeUp() const;     ///< 時間切れになったか調べる
+	int GetTotalFrames() const { return totalFrames; } // ← この関数を追加
 };

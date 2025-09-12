@@ -14,10 +14,10 @@ void BrickBlock::OnHitFromBelow(bool isSuperMario)
 
         // 破片を生成（4つ）
         Vec2 base = transform.pos;
-        Stage::Instance().AddObject(std::move(std::make_unique<BrickPiece>(base, Vec2(-2.0f, -4.0f))));
-        Stage::Instance().AddObject(std::move(std::make_unique<BrickPiece>(base, Vec2(2.0f, -4.0f))));
-        Stage::Instance().AddObject(std::move(std::make_unique<BrickPiece>(base, Vec2(-1.5f, -2.5f))));
-        Stage::Instance().AddObject(std::move(std::make_unique<BrickPiece>(base, Vec2(1.5f, -2.5f))));
+        Stage::Instance().AddObject(std::move(std::make_unique<BrickPiece>(base, GameConfig::PIECE_VELOCITY_TOP_LEFT)));
+        Stage::Instance().AddObject(std::move(std::make_unique<BrickPiece>(base, GameConfig::PIECE_VELOCITY_TOP_RIGHT)));
+        Stage::Instance().AddObject(std::move(std::make_unique<BrickPiece>(base, GameConfig::PIECE_VELOCITY_BOTTOM_LEFT)));
+        Stage::Instance().AddObject(std::move(std::make_unique<BrickPiece>(base, GameConfig::PIECE_VELOCITY_BOTTOM_RIGHT)));
     }
     else {
         // 小マリオなら通常のブロック揺れ演出だけ（ここは後で実装可能）

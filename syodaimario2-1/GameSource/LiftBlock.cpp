@@ -10,6 +10,7 @@ LiftBlock::LiftBlock(Vec2 pos, float range, float speed)
     endY = range;   // ‰º‚É range •ª“®‚­
     currentY = pos.y;
     movingDown = true;
+    transform.pos = pos;
 }
 
 void LiftBlock::OnCreate()

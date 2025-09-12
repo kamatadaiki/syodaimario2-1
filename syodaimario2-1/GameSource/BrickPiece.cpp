@@ -4,8 +4,6 @@
 
 void BrickPiece::OnUpdate()
 {
-    if (!active) return;
-
     // èdóÕ
     transform.velocity.y += 0.2f;
 
@@ -14,13 +12,14 @@ void BrickPiece::OnUpdate()
 
     // éıñΩ
     if (--lifetime <= 0) {
+        visible = false;
         active = false;
     }
 }
 
 void BrickPiece::OnDraw(float cameraX)
 {
-    if (!active) return;
+    if (!visible) return;
     const int PIECE_SIZE = 8;
     const int TILE_SIZE = 16;
     const int SPRITE_COLS = 32;

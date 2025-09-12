@@ -11,7 +11,9 @@ public:
     void OnDraw(float cameraX) override;
 
     float GetDeltaY() const { return deltaY; }
-
+    // 派生クラスでこの関数をオーバーライドすることで、
+// 画面外でも更新を続けるか指定できるようになる
+    virtual bool ShouldUpdateOffScreen() const override { return true; }
 private:
     Vec2 startPos;     ///< 初期位置
     float moveSpeed;   ///< 移動速度

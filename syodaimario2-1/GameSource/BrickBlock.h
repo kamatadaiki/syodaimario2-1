@@ -11,7 +11,7 @@ public:
     };
     int spriteID;
     BrickBlock(Vec2 pos)
-        : Block(BLOCK_BRICK, pos), state(State::Normal), breakTimer(10), spriteID(BLOCK_BRICK){
+        : Block(BLOCK_BRICK, pos), state(State::Normal), breakTimer(GameConfig::BRICK_BREAK_ANIMATION_FRAMES),spriteID(BLOCK_BRICK){
     }
     ~BrickBlock() = default;
 

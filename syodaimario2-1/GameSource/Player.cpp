@@ -261,9 +261,9 @@ void Player::TakeDamage()
     if (invincible) return;
 
     if (big) {
+        big = false;
         SetSize(false); // è¨Ç≥Ç≠Ç»ÇÈ
         // É_ÉÅÅ[ÉWå„ÇÃñ≥ìGéûä‘
-		big = false;
         invincible = true;
         invincibleTimer = INVINCIBILITY_DURATION;
     }

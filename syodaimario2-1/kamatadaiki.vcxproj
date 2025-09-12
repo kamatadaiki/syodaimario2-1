@@ -161,10 +161,12 @@
     <ClCompile Include="GameSource\Stage.cpp" />
     <ClCompile Include="GameSource\Star.cpp" />
     <ClCompile Include="GameSource\Timer.cpp" />
-    <ClCompile Include="GameSource\Vec2.cpp" />
     <ClCompile Include="GameSource\SoilPipeLine.cpp" />
+    <ClCompile Include="GameSource\Goomba.cpp" />
+    <ClCompile Include="GameSource\Koopa.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="GameSource\GameConfig.h" />
     <ClInclude Include="GameSource\Block.h" />
     <ClInclude Include="GameSource\Box.h" />
     <ClInclude Include="GameSource\BrickBlock.h" />
@@ -190,6 +192,8 @@
     <ClInclude Include="GameSource\Transform.h" />
     <ClInclude Include="GameSource\Vec2.h" />
     <ClInclude Include="GameSource\SoilPipeLine.h" />
+    <ClInclude Include="GameSource\Goomba.h" />
+    <ClInclude Include="GameSource\Koopa.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

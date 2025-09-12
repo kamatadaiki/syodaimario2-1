@@ -1,7 +1,10 @@
 #include "project.h"
 #include "Mush.h"
 
-Mush::Mush(Vec2 pos) : ItemBase(pos) {}
+Mush::Mush(Vec2 pos) : ItemBase(pos) {
+    transform.pos = pos;
+	UpdateCollider();
+}
 
 void Mush::OnCreate() {
     transform.velocity = { 1.0f, 0.0f }; // ‰E‚ÉˆÚ“®ŠJŽn

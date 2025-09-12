@@ -17,16 +17,15 @@ void CharBase::OnCreate()
 
     // Collider のデフォルトサイズ（プレイヤー/敵で上書き可能）
     collider.center = transform.pos;
-    collider.halfWidth = 8.0f;
-    collider.halfHeight = 16.0f;
+    collider.halfWidth = DEFAULT_COLLIDER_HALF_WIDTH;
+    collider.halfHeight = DEFAULT_COLLIDER_HALF_HEIGHT;
 }
 
 float CharBase::Gravity(bool HitFloor)
 {
-	float maxgravity = 0.49f; // 最大落下速度
     if (!HitFloor)
     {
-        transform.velocity.y += maxgravity; // 下方向に加速
+        transform.velocity.y += GRAVITY_ACCELERATION; // 下方向に加速
     }
     else
     {

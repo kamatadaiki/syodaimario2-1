@@ -2,27 +2,58 @@
 
 struct Vec2
 {
-    float x, y;
+    float x = 0.0f;
+    float y = 0.0f;
 
-    Vec2();
-    Vec2(float x, float y);
-    Vec2(int x, int y);
-    Vec2(const Vec2& vec2);
+    // --- コンストラクタ ---
+    constexpr Vec2() = default;
+    constexpr Vec2(float x_val, float y_val) : x(x_val), y(y_val) {}
+    constexpr Vec2(int x_val, int y_val) : x(static_cast<float>(x_val)), y(static_cast<float>(y_val)) {}
+    constexpr Vec2(const Vec2& vec2) = default;
 
-    Vec2& set(float x, float y);
-    Vec2& setAll(float val);
+    // --- セッター ---
+    constexpr Vec2& set(float x_val, float y_val) {
+        x = x_val;
+        y = y_val;
+        return *this;
+    }
+    constexpr Vec2& setAll(float val) {
+        x = val;
+        y = val;
+        return *this;
+    }
 
-    // 演算子
-    Vec2 operator+(const Vec2& rhs) const;
-    Vec2 operator-(const Vec2& rhs) const;
-    Vec2 operator*(float scalar) const;
-    Vec2 operator/(float scalar) const;
+    // --- 演算子 ---
+    constexpr Vec2 operator+(const Vec2& rhs) const {
+        return Vec2(x + rhs.x, y + rhs.y);
+    }
+    constexpr Vec2 operator-(const Vec2& rhs) const {
+        return Vec2(x - rhs.x, y - rhs.y);
+    }
+    constexpr Vec2 operator*(float scalar) const {
+        return Vec2(x * scalar, y * scalar);
+    }
+    constexpr Vec2 operator/(float scalar) const {
+        return Vec2(x / scalar, y / scalar);
+    }
 
-    Vec2& operator+=(const Vec2& rhs);
-    Vec2& operator-=(const Vec2& rhs);
+    constexpr Vec2& operator+=(const Vec2& rhs) {
+        x += rhs.x;
+        y += rhs.y;
+        return *this;
+    }
+    constexpr Vec2& operator-=(const Vec2& rhs) {
+        x -= rhs.x;
+        y -= rhs.y;
+        return *this;
+    }
 
-    bool operator==(const Vec2& rhs) const;
-    bool operator!=(const Vec2& rhs) const;
+    constexpr bool operator==(const Vec2& rhs) const {
+        return x == rhs.x && y == rhs.y;
+    }
+    constexpr bool operator!=(const Vec2& rhs) const {
+        return !(*this == rhs);
+    }
 };
 
 

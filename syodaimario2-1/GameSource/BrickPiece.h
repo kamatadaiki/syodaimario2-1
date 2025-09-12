@@ -9,7 +9,7 @@ public:
         transform.pos = pos;
         transform.velocity = vel;
         active = true;
-        lifetime = 60; // 60ÉtÉåÅ[ÉÄÇ≈è¡Ç¶ÇÈ
+        lifetime = GameConfig::PIECE_LIFETIME_FRAMES;
     }
     ~BrickPiece() = default;
 

@@ -18,6 +18,7 @@
 #include "SpriteID.h"
 #include "GameObject.h"
 #include "Collision.h"
+#include "GameConfig.h"
 
 // ここから上位（必要に応じて）
 #include "CharBase.h"
@@ -32,6 +33,8 @@
 #include "LiftBlock.h"
 #include "Player.h"
 #include "Enemy.h"
+#include "Goomba.h"
+#include "Koopa.h"
 #include "Mush.h"
 #include "Star.h"
 #include "Coin.h"

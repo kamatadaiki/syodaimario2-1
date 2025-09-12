@@ -9,8 +9,8 @@ public:
     Block(int id, Vec2 pos) {
         blockID = id;
         transform.pos = pos;
-        collider.Set(pos.x, pos.y, 16, 16);
-    }   
+        collider.Set(pos.x, pos.y, GameConfig::BLOCK_SIZE, GameConfig::BLOCK_SIZE);
+    }
     virtual ~Block() = default;
 
     void OnCreate() override;

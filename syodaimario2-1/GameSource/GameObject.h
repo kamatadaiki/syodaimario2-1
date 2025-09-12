@@ -19,4 +19,7 @@ public:
 
     virtual void Destroy();        ///< オブジェクト削除
     void UpdateCollider(); ///< collider を transform に同期
+    // 派生クラスでこの関数をオーバーライドすることで、
+    // 画面外でも更新を続けるか指定できるようになる
+    virtual bool ShouldUpdateOffScreen() const { return false; }
 };

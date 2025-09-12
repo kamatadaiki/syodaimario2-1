@@ -27,25 +27,30 @@ void Coin::OnUpdate()
     else if (state == State::Collected) {
         // 上に浮かせて消す
         animCounter++;
-        if (animCounter > 10)
+        if (animCounter > GameConfig::COIN_RISE_TO_FALL_FRAME)
         {
-            transform.velocity.y += 0.1f;
-            if (animCounter > 60) { // 20フレーム後に消える
+            transform.velocity.y += GameConfig::COIN_FALLING_ACCELERATION;
+            if (animCounter > GameConfig::COIN_DISAPPEAR_FRAME) {
                 active = false;
                 visible = false;
             }
         }
         else {
-            transform.velocity.y = -2.0f;
+            transform.velocity.y = GameConfig::COIN_RISING_VELOCITY;
         }
     }
-	ItemBase::OnUpdate();
+    ItemBase::OnUpdate();
 }
-
 void Coin::OnDraw(float cameraX)
 {
     if (!visible) return;
-
+    // 取得されてCollected状態のときだけ点滅処理を行う
+    if (state == State::Collected) {
+        // BLINK_INTERVALフレームごとに表示/非表示を切り替える
+        if ((animCounter / GameConfig::COIN_BLINK_INTERVAL) % 2 != 0) {
+            return; // このフレームはコインを描画しない
+        }
+    }    
     DrawSprite(transform.pos, GetSpriteID(), cameraX);
 }
 

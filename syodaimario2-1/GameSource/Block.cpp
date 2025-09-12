@@ -2,8 +2,8 @@
 
 void Block::OnCreate()
 {
-    collider.halfWidth = 8.0f;   // 16x16
-    collider.halfHeight = 8.0f;
+    collider.halfWidth = GameConfig::BLOCK_HALF_SIZE;
+    collider.halfHeight = GameConfig::BLOCK_HALF_SIZE;
 }
 
 void Block::OnUpdate()

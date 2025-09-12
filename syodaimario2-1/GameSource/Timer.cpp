@@ -15,6 +15,7 @@ Timer::Timer()
 
 void Timer::OnCreate()
 {
+	totalFrames = 0;
 	x = 180.0f;
 	y = 4.0f;
 	Graph = LoadGraph("Assets/Texturemario.png");
@@ -25,7 +26,8 @@ void Timer::OnUpdate()
 	// タイマーが動作中でなければ何もしない
 	if (!isRunning || time <= 0) return;
 
-	// --- ▽▽▽ カウントダウン処理 ▽▽▽ ---
+	totalFrames++; // ← 毎フレーム加算する処理を追加
+
 	// 最後に更新してから1000ミリ秒(1秒)以上経過していたら
 	if (GetNowCount() - lastTimeUpdate >= 1000)
 	{

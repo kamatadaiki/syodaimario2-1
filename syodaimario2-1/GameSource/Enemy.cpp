@@ -2,25 +2,12 @@
 
 Enemy::Enemy()
     : state(State::Move), timeCounter(0),
-    direction(-1), speed(0.5f), vaseSpeed(2.0f)
+    direction(-1), speed(0.5f), animFrame(0), isBig(true)
 {
 }
 
 void Enemy::OnCreate()
 {
-    transform.pos = { 100.0f, 100.0f };
-    transform.velocity = { -speed, 0.0f };
-    transform.speed = speed;
-
-    collider.halfWidth = 8.0f;
-    collider.halfHeight = 16.0f;
-    UpdateCollider();
-}
-
-void Enemy::ReadBlock(int x, int y)
-{
-    transform.pos = { (float)x, (float)y };
-    UpdateCollider();
 }
 
 void Enemy::OnUpdate()
@@ -28,139 +15,54 @@ void Enemy::OnUpdate()
     if (!active) return;
 
     if (state != State::Dead) {
-        switch (state)
-        {
-        case State::Move:
-            transform.velocity.x = (float)direction * speed;
-            isBig = true;
-            break;
-
-        case State::Vase:
-            transform.velocity.x = 0.0f; // 静止
-            break;
-
-        case State::VaseMove:
-            transform.velocity.x = (float)direction * vaseSpeed;
-            break;
-
-        default: break;
-        }
-
-        // 重力
-        Gravity(HitFloor);
-
-        // 移動
-        transform.pos += transform.velocity;
-        UpdateCollider();
-
-        // 床から落下しすぎたら消す
-        if (transform.pos.y > 240)
-        {
+        // 画面外処理
+        if (transform.pos.y > 240) {
             state = State::Dead;
             active = false;
         }
     }
-    // アニメーション
-    timeCounter++;
-    if (state == State::Move) {
-        if (timeCounter % 10 == 0) {
-            animFrame = (animFrame + 1) % 2;
-        }
-    }
-
 }
 
 void Enemy::OnDraw(float cameraX)
 {
     if (!active) return;
 
-    int spriteID = 0;
-    switch (state) {
-    case State::Move:
-        if (animFrame == 0) spriteID = ENEMY_KOOPA_WALK1;
-        if (animFrame == 1) spriteID = ENEMY_KOOPA_WALK2;
-        break;
-    case State::Vase:
-        spriteID = ENEMY_KOOPA_SHELL;
-        break;
-    case State::VaseMove:
-        spriteID = ENEMY_KOOPA_SHELL;
-        break;
-    case State::Dead:
-        spriteID = ENEMY_KOOPA_WALK1; // 1枚を流用（ひっくり返す）
-        break;
-    }
-
-    if (state == State::Dead) {
-        // 上下反転で描画
-        DrawRotaGraph(
-            (int)(transform.pos.x - cameraX),
-            (int)(transform.pos.y),
-            1.0, 0.0,
-            gTexMario, TRUE,
-            FALSE, TRUE // ← 縦反転
-        );
-    }
-    else {
-        bool facingLeft = (direction > 0); // 左向きなら true、右向きなら false        
-        DrawCharacterSprite(transform.pos, spriteID,isBig, facingLeft, cameraX);
-    }
+    // 子クラスで描画処理を実装するならここは virtual にしても良い
+    // とりあえず「デバッグ用に四角」で描画
+    DrawBox(
+        (int)(transform.pos.x - cameraX - collider.halfWidth),
+        (int)(transform.pos.y - collider.halfHeight),
+        (int)(transform.pos.x - cameraX + collider.halfWidth),
+        (int)(transform.pos.y + collider.halfHeight),
+        GetColor(255, 0, 0), TRUE
+    );
 }
 
 void Enemy::Dead()
 {
     if (state == State::Dead) return;
     state = State::Dead;
-
-    // 上に飛ぶ
     transform.velocity.y = -2.0f;
-    // もう移動しない
     speed = 0.0f;
+	active = false; // 即消える場合
 }
 
-//------------------------------------
-void Enemy::OnStepped(const Vec2& playerPos)
+void Enemy::DeltaTime()
 {
-    switch (state)
-    {
-    case State::Move:
-        // 甲羅になる
-        state = State::Vase;
-        collider.halfHeight = 8.0f;
-        transform.pos.y += 8.0f;
-        transform.velocity.x = 0.0f;
-        isBig = false;
-        UpdateCollider();
-        break;
+    // 共通アニメーション
+    timeCounter++;
 
-    case State::Vase:
-        // 静止甲羅を踏んだら動き出す
-        state = State::VaseMove;
-        direction = (playerPos.x < transform.pos.x) ? 1 : -1;
-        transform.velocity.x = (float)direction * vaseSpeed;
-        break;
-
-    case State::VaseMove:
-        // 動いている甲羅を踏んだら停止
-        state = State::Vase;
-        transform.velocity.x = 0.0f;
-        break;
-
-    default:
-        break;
+    if (state == State::Move) {
+        // 歩行アニメーション（2コマ切替）
+        if (timeCounter % 10 == 0) {
+            animFrame = (animFrame + 1) % 2;
+        }
     }
-}
-
-//------------------------------------
-// 横から当たって蹴られたとき
-//------------------------------------
-void Enemy::OnKicked(int dir)
-{
-    if (state == State::Vase)
-    {
-        // 踏んだ時と同じ挙動にする
-        state = State::VaseMove;
-        direction = dir;
-        transform.velocity.x = (float)direction * vaseSpeed;
+    else if (state == State::Stepped) {
+        // 踏まれ中 → 固定で潰れ絵
+        animFrame = 0; // 1枚固定
+    }
+    else if (state == State::Dead) {
+        // 死亡 → 非表示または削除待ち
     }
 }
